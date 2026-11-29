@@ -44,7 +44,7 @@ jobs:
 
           npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/push-notifications @capacitor/assets
           npx cap init "Bini Call" "com.bini.call" --web-dir www
-          printf '{"appId":"com.bini.call","appName":"Bini Call","webDir":"www","server":{"url":"https://%s","cleartext":true}}\n' "://onrender.com" > capacitor.config.json
+          printf '{"appId":"com.bini.call","appName":"Bini Call","webDir":"www","server":{"url":"https://%s","cleartext":true}}\n' "https://mestewat-je5k.onrender.com" > capacitor.config.json
           npx cap add android
           npx capacitor-assets generate --android
           cp google-services.json android/app/
