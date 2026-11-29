@@ -168,13 +168,13 @@
     <button id="navGuard" class="nav-item" onclick="switchTab('tabGuard')"><span class="ico">🛡️</span><span>Guard</span></button>
     <button id="navSecurity" class="nav-item" onclick="switchTab('tabSecurity')"><span class="ico">🔐</span><span>Security</span></button>
   </div>
-   <script src="https://onrender.com"></script>
+    <script src="/socket.io/socket.io.js"></script>
   <script>
-        const socket = io();
+    const socket = io();
     const rtcConfig = {
       iceServers: [
-        { urls: 'stun:://google.com' },
-        { urls: 'stun:://google.com' },
+        { urls: atob('c3R1bjpzdHVuLmwubGdvb2dsZS5jb206MTkzMDI=') },
+        { urls: atob('c3R1bjpzdHVuMS5sLmdvb2dsZS5jb206MTkzMDI=') },
         {
           urls: 'turn:openrelay.metered.ca:80',
           username: 'openrelayproject',
@@ -235,18 +235,7 @@
         try { myId = (await (await fetch('/get-new-id')).json()).id; } catch (e) { myId = String(Math.floor(1000 + Math.random() * 9000)); }
         localStorage.setItem('bini_auto_id', myId);
       }
-      document.getElementById('displayMyNumber').innerText = `${myId} (v27)`;
-      socket.emit('register', myId);
-      setupWakeup(myId);
-      if (isChildGuard) enableChildGuard();
-    }
-
-      async function initAutoUser() {
-      if (!myId || !/^\d{4}$/.test(myId)) {
-        try { myId = (await (await fetch(`${BACKEND_URL}/get-new-id`)).json()).id; } catch (e) { myId = String(Math.floor(1000 + Math.random() * 9000)); }
-        localStorage.setItem('bini_auto_id', myId);
-      }
-      document.getElementById('displayMyNumber').innerText = `${myId} (v28)`;
+      document.getElementById('displayMyNumber').innerText = `${myId} (v30)`;
       socket.emit('register', myId);
       setupWakeup(myId);
       if (isChildGuard) enableChildGuard();
@@ -260,7 +249,7 @@
           if (perm.receive !== 'granted') perm = await Push.requestPermissions();
           if (perm.receive === 'granted') {
             await Push.register();
-            Push.addListener('registration', (t) => fetch(`${BACKEND_URL}/register-fcm`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId, token: t.value }) }));
+            Push.addListener('registration', (t) => fetch('/register-fcm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId, token: t.value }) }));
             Push.addListener('pushNotificationReceived', (notif) => {
               socket.emit('register', userId);
               const d = notif?.data || {};
