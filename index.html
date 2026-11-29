@@ -168,7 +168,7 @@
     <button id="navGuard" class="nav-item" onclick="switchTab('tabGuard')"><span class="ico">🛡️</span><span>Guard</span></button>
     <button id="navSecurity" class="nav-item" onclick="switchTab('tabSecurity')"><span class="ico">🔐</span><span>Security</span></button>
   </div>
-   <script>
+     <script>
     const BACKEND_URL = atob('aHR0cHM6Ly9tZXN0ZXdhdC1uOGR1Lm9ucmVuZGVyLmNvbQ==');
     const rtcConfig = {
       iceServers: [
@@ -187,38 +187,27 @@
       ],
       iceCandidatePoolSize: 10
     };
-  </script>
-  <script src="https://mestewat-n8du.onrender.com"></script>
-  <script>
-    const socket = io(BACKEND_URL, {
-      transports: ['websocket', 'polling'],
-      reconnection: true,
-      reconnectionAttempts: Infinity
-    });
-
-
-    const rtcConfig = {
-      iceServers: [
-        { urls: 'stun:://google.com' },
-        { urls: 'stun:://google.com' },
-
-          urls: 'turn:openrelay.metered.ca:80',
-          username: 'openrelayproject',
-          credential: 'openrelayproject'
-        },
-        {
-          urls: 'turn:openrelay.metered.ca:443',
-          username: 'openrelayproject',
-          credential: 'openrelayproject'
-        },
-        {
-          urls: 'turn:openrelay.metered.ca:443?transport=tcp',
-          username: 'openrelayproject',
-          credential: 'openrelayproject'
-        }
-      ],
-      iceCandidatePoolSize: 10
+    const _q = [];
+    let _realSocket = null;
+    const socket = {
+      emit: (...a) => _realSocket ? _realSocket.emit(...a) : _q.push(['emit', a]),
+      on: (...a) => _realSocket ? _realSocket.on(...a) : _q.push(['on', a])
     };
+    const _s = document.createElement('script');
+    _s.src = BACKEND_URL + '/socket.io/socket.io.js';
+    _s.onload = () => {
+      _realSocket = io(BACKEND_URL, {
+        transports: ['websocket', 'polling'],
+        reconnection: true,
+        reconnectionAttempts: Infinity
+      });
+      while (_q.length) {
+        const [m, a] = _q.shift();
+        _realSocket[m](...a);
+      }
+    };
+    document.head.appendChild(_s);
+
     let localStream, peerConnection, myId = localStorage.getItem('bini_auto_id') || '', currentPeerId = '';
     let timerInterval, seconds = 0, isMuted = false, isCamOff = false, isVideoCall = false, candidateQueue = [];
     let onlineSet = new Set(), contacts = JSON.parse(localStorage.getItem('bini_contacts') || '[]'), chatHistory = JSON.parse(localStorage.getItem('bini_chats') || '{}');
