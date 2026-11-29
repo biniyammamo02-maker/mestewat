@@ -18,28 +18,29 @@ jobs:
           java-version: '21'
       - name: Generate Custom Logo and Build APK
         run: |
-          sudo apt-get update && sudo apt-get install -y librsvg2-bin
           mkdir -p www assets
           cp index.html www/
 
-          printf '%s\n' \
-          '<svg xmlns="http://w3.org" width="1024" height="1024" viewBox="0 0 1024 1024">' \
-          '  <rect width="1024" height="1024" fill="#0d1117"/>' \
-          '  <line x1="-100" y1="1024" x2="1024" y2="-100" stroke="#078930" stroke-width="44"/>' \
-          '  <line x1="0" y1="1024" x2="1024" y2="0" stroke="#FCDD09" stroke-width="44"/>' \
-          '  <line x1="100" y1="1024" x2="1024" y2="100" stroke="#DA121A" stroke-width="44"/>' \
-          '  <rect x="261" y="135" width="18" height="65" rx="4" fill="#FFD700"/>' \
-          '  <rect x="240" y="155" width="60" height="18" rx="4" fill="#FFD700"/>' \
-          '  <path d="M165 350 L185 230 L235 280 L270 205 L305 280 L355 230 L375 350 Z" fill="#FFD700" stroke="#F59E0B" stroke-width="6" stroke-linejoin="round"/>' \
-          '  <rect x="165" y="362" width="210" height="24" rx="8" fill="#F59E0B"/>' \
-          '  <circle cx="740" cy="740" r="135" fill="#25D366"/>' \
-          '  <g transform="translate(665, 665) scale(6.2)">' \
-          '    <path fill="#FFFFFF" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>' \
-          '  </g>' \
-          '</svg>' > logo.svg
-
-          rsvg-convert -w 1024 -h 1024 logo.svg -o assets/icon.png
-          cp assets/icon.png assets/splash.png
+          python3 -c '
+          import zlib, struct
+          w = h = 1024
+          rows = []
+          for y in range(h):
+              row = bytearray([0])
+              for x in range(w):
+                  dx, dy = x - 512, y - 512
+                  if dx*dx + dy*dy < 360*360:
+                      row.extend([37, 211, 102, 255])
+                  else:
+                      row.extend([13, 17, 23, 255])
+              rows.append(bytes(row))
+          raw = b"".join(rows)
+          def chunk(tag, data):
+              return struct.pack("!I", len(data)) + tag + data + struct.pack("!I", zlib.crc32(tag + data) & 0xffffffff)
+          png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack("!IIBBBBB", w, h, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+          open("assets/icon.png", "wb").write(png)
+          open("assets/splash.png", "wb").write(png)
+          '
 
           npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/push-notifications @capacitor/assets
           npx cap init "Bini Call" "com.bini.call" --web-dir www
