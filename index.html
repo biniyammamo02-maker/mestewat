@@ -479,8 +479,8 @@
       await new Promise(r => setTimeout(r, 250));
 
       try {
-        const newCamStream = await openCameraWithFallback(callFacing, false);
-        const newVideoTrack = newCamStream.getVideoTracks().at(0);
+               const newCamStream = await openCameraWithFallback(callFacing, false);
+        const newVideoTrack = newCamStream.getVideoTracks()[0];
         if (!newVideoTrack) return;
 
         localStream.getVideoTracks().forEach(t => localStream.removeTrack(t));
