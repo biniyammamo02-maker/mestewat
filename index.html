@@ -168,14 +168,34 @@
     <button id="navGuard" class="nav-item" onclick="switchTab('tabGuard')"><span class="ico">🛡️</span><span>Guard</span></button>
     <button id="navSecurity" class="nav-item" onclick="switchTab('tabSecurity')"><span class="ico">🔐</span><span>Security</span></button>
   </div>
-    <script src="https://onrender.com"></script>
+   <script>
+    const BACKEND_URL = atob('aHR0cHM6Ly9tZXN0ZXdhdC1uOGR1Lm9ucmVuZGVyLmNvbQ==');
+    const rtcConfig = {
+      iceServers: [
+        { urls: atob('c3R1bjpzdHVuLmwubGdvb2dsZS5jb206MTkzMDI=') },
+        { urls: atob('c3R1bjpzdHVuMS5sLmdvb2dsZS5jb206MTkzMDI=') },
+        {
+          urls: atob('dHVybjpvcGVucmVsYXkubWV0ZXJlZC5jYTo4MA=='),
+          username: 'openrelayproject',
+          credential: 'openrelayproject'
+        },
+        {
+          urls: atob('dHVybjpvcGVucmVsYXkubWV0ZXJlZC5jYTo0NDM='),
+          username: 'openrelayproject',
+          credential: 'openrelayproject'
+        }
+      ],
+      iceCandidatePoolSize: 10
+    };
+  </script>
+  <script src="https://mestewat-n8du.onrender.com"></script>
   <script>
-    const BACKEND_URL = 'https://mestewat-n8du.onrender.com';
     const socket = io(BACKEND_URL, {
       transports: ['websocket', 'polling'],
       reconnection: true,
       reconnectionAttempts: Infinity
     });
+
 
     const rtcConfig = {
       iceServers: [
